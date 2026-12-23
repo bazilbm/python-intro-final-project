@@ -23,7 +23,7 @@ def fetch_data():
         print("No API key found. Set RESTCOUNTRIES_API_KEY and try again.")
         return {}
     headers = {"Authorization": f"Bearer {API_KEY}"}
-    params = {"response_fields": "names.common, capitals, region, population", "limit": limit, "offset": offset,}
+    params = {"response_fields":"names.common,capitals,region,population","limit": limit,"offset": offset,}
     #Make the .get request and handle any errors
     try:
         response = requests.get(url, params=params, headers=headers)
