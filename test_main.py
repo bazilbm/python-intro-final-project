@@ -13,15 +13,16 @@ SAMPLE_RECORDS = [{"names": {"common": "Abkhazia", "official": "Republic of Abkh
         "region": "Asia",
         "population": 244236,},]
 
+SAMPLE_PAYLOAD = {"data": {"objects": SAMPLE_RECORDS}}
 
 def test_complete_record():
-    results = process_data(SAMPLE_RECORDS)
+    results = process_data(SAMPLE_PAYLOAD)
     assert results[0] == {"name": "Abkhazia","capital": "Sukhumi","region": "Asia",
         "population": 244236,}
 
 
 def test_missing_field():
-    results = process_data(SAMPLE_RECORDS)
+    results = process_data(SAMPLE_PAYLOAD)
     assert results[2]["name"] == "Abkhazia"
     assert results[2]["capital"] == "N/A"
     assert results[2]["region"] == "Asia"
@@ -29,4 +30,5 @@ def test_missing_field():
 
 
 def test_failed_request():
-    assert process_data([]) == []
+    assert process_data({}) == []
+    
