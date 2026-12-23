@@ -10,19 +10,21 @@ load_dotenv()
 
 #Retrieve the API key from environment variables and exit if missing
 API_KEY = os.environ.get("RESTCOUNTRIES_API_KEY")
-if not API_KEY:
-    print("No API key found. Set RESTCOUNTRIES_API_KEY and try again.")
-    sys.exit(1)
-#Define the API endpoint url and Bearer token authentication header
+
+#Define the API endpoint url
 url = "https://api.restcountries.com/countries/v5"
-headers = {"Authorization": f"Bearer {API_KEY}"}
 
 limit = 100
 offset = 0
 
 def fetch_data():
-    #Make the .get request and handle any errors
+    #Check for API key before making request
+    if not API_KEY:
+        print("No API key found. Set RESTCOUNTRIES_API_KEY and try again.")
+        return {}
+    headers = {"Authorization": f"Bearer {API_KEY}"}
     params = {"response_fields": "names.common, capitals, region, population", "limit": limit, "offset": offset,}
+    #Make the .get request and handle any errors
     try:
         response = requests.get(url, params=params, headers=headers)
         response.raise_for_status()
@@ -30,7 +32,7 @@ def fetch_data():
         return data
     except requests.exceptions.RequestException as e:
         print(f"Error: could not fetch data. {e}")
-        sys.exit(1)
+        return {}
 
 def process_data(data):
     #Get and clean country objects from the API response and use .get to display N/A for countries that don't have a capital instead of crashing.
@@ -40,17 +42,18 @@ def process_data(data):
     for country in countries:
         names = country.get("names") or {}
         name = names.get("common") or names.get("official") or "Unknown"
+        
         capital = "N/A"
-        capitals = country.get("capitals") or {}
-
+        capitals = country.get("capitals") or []
         if capitals:
-            capital = capitals[0]. get("name") or "N/A"
+            capital = capitals[0].get("name") or "N/A"
+        
         population = country.get("population", 0)
         if not isinstance(population, int):
             population = 0
         region = country.get("region") or "N/A"
 
-        cleaned.append({"name":name, "capital": capital, "region": region, "population":population})
+        cleaned.append({"name": name, "capital": capital, "region": region, "population": population})
     return cleaned
 def display_results(records):
     #Interactive command-line tool to search and filter country records.
